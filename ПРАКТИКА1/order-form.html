@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Форма заказа интернет-магазина TechStore">
+    <title>TechStore - Оформление заказа</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%232563eb'/%3E%3Ctext x='50' y='70' font-size='60' font-weight='bold' fill='white' text-anchor='middle' font-family='Arial, sans-serif'%3ETS%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header__content">
+                <div class="logo">
+                    <a href="index.html" class="logo__link">
+                        <img src="https://via.placeholder.com/40x40/2563eb/ffffff?text=TS" alt="TechStore Logo" class="logo__image" onerror="this.style.display='none'">
+                        <span class="logo__text">TechStore</span>
+                    </a>
+                </div>
+                <nav class="nav" id="nav">
+                    <ul class="nav__list">
+                        <li class="nav__item"><a href="index.html" class="nav__link">Главная</a></li>
+                        <li class="nav__item"><a href="gallery.html" class="nav__link">Каталог</a></li>
+                    </ul>
+                </nav>
+                <div class="header__search">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" class="search-input" placeholder="Поиск товаров..." autocomplete="off">
+                        <button type="button" id="searchBtn" class="search-btn" aria-label="Поиск">🔍</button>
+                        <div id="searchResults" class="search-results"></div>
+                    </div>
+                </div>
+                <div class="header__actions">
+                    <div class="city-selector" id="citySelector" title="Выбрать город">
+                        <span class="city-icon">📍</span>
+                        <span class="city-name">Москва</span>
+                    </div>
+                    <div class="favorites-icon" onclick="window.location.href='favorites.html'" title="Избранное">
+                        <span class="favorites-badge" style="display: none;">0</span>
+                    </div>
+                    <div class="cart-icon" onclick="window.location.href='cart.html'" title="Корзина">
+                        <span class="cart-badge" style="display: none;">0</span>
+                    </div>
+                    <div class="account-icon" onclick="window.location.href='account.html'" title="Личный кабинет">
+                    </div>
+                </div>
+                <button class="burger" id="burger" aria-label="Меню">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Order Section -->
+    <section class="form-section">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xl);">
+                <h1 class="section__title" style="margin-bottom: 0;">Оформление заказа</h1>
+                <a href="cart.html" class="btn btn--outline">Вернуться в корзину</a>
+            </div>
+            
+            <!-- Authorization Required Message -->
+            <div id="authRequired" class="account-card" style="display: none; max-width: 600px; margin: 0 auto;">
+                <h2 style="margin-bottom: var(--spacing-lg); text-align: center;">Требуется авторизация</h2>
+                <p style="margin-bottom: var(--spacing-lg); text-align: center; color: var(--color-text-secondary);">
+                    Для оформления заказа необходимо войти в личный кабинет. Если у вас нет аккаунта, вы можете создать его прямо сейчас.
+                </p>
+                <div style="display: flex; gap: var(--spacing-md); justify-content: center; flex-wrap: wrap;">
+                    <a href="account.html" class="btn btn--primary btn--large">Войти или зарегистрироваться</a>
+                    <a href="cart.html" class="btn btn--outline btn--large">Вернуться в корзину</a>
+                </div>
+            </div>
+            
+            <!-- Order Summary -->
+            <div id="orderSummary" class="cart-summary" style="display: none; margin-bottom: var(--spacing-xl);">
+                <div class="cart-summary__line">
+                    <span>Товары:</span>
+                    <span id="cartSubtotal">0 ₽</span>
+                </div>
+                <div class="cart-summary__line" id="deliveryCostLine" style="display: none;">
+                    <span>Доставка:</span>
+                    <span id="deliveryCost">0 ₽</span>
+                </div>
+                <div class="cart-summary__line" id="servicesCostLine" style="display: none;">
+                    <span>Доп. услуги:</span>
+                    <span id="servicesCost">0 ₽</span>
+                </div>
+                <div class="cart-summary__total">
+                    <span>Итого:</span>
+                    <span id="cartTotal">0 ₽</span>
+                </div>
+            </div>
+            
+            <!-- Order Form -->
+            <form class="order-form" id="orderForm" novalidate style="display: none;">
+                <!-- Personal Information -->
+                <fieldset class="form-fieldset">
+                    <legend class="form-legend">Личные данные</legend>
+                    
+                    <div class="form-group">
+                        <label for="firstName" class="form-label">Имя <span class="required">*</span></label>
+                        <input 
+                            type="text" 
+                            id="firstName" 
+                            name="firstName" 
+                            class="form-input" 
+                            required
+                            minlength="2"
+                            data-error="Имя должно содержать минимум 2 символа"
+                        >
+                        <span class="error-message" id="firstNameError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lastName" class="form-label">Фамилия <span class="required">*</span></label>
+                        <input 
+                            type="text" 
+                            id="lastName" 
+                            name="lastName" 
+                            class="form-input" 
+                            required
+                            minlength="2"
+                            data-error="Фамилия должна содержать минимум 2 символа"
+                        >
+                        <span class="error-message" id="lastNameError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email <span class="required">*</span></label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            class="form-input" 
+                            required
+                            data-error="Введите корректный email адрес"
+                        >
+                        <span class="error-message" id="emailError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone" class="form-label">Телефон <span class="required">*</span></label>
+                        <input 
+                            type="tel" 
+                            id="phone" 
+                            name="phone" 
+                            class="form-input" 
+                            required
+                            pattern="\+7\s\(\d{3}\)\s\d{3}-\d{2}-\d{2}"
+                            placeholder="+7 (999) 123-45-67"
+                            data-error="Введите корректный номер телефона"
+                        >
+                        <span class="error-message" id="phoneError"></span>
+                    </div>
+
+                </fieldset>
+
+                <!-- Additional Options -->
+                <fieldset class="form-fieldset">
+                    <legend class="form-legend">Дополнительные опции</legend>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Дополнительные услуги</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="options" value="warranty">
+                                <span>Расширенная гарантия (+15%)</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="options" value="insurance">
+                                <span>Страховка на год (+5%)</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="options" value="installation">
+                                <span>Установка и настройка (+2 000 ₽)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Способ доставки <span class="required">*</span></label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="delivery" value="pickup" checked>
+                                <span>Самовывоз (бесплатно)</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="delivery" value="delivery">
+                                <span>Доставка курьером (500 ₽)</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="delivery" value="post">
+                                <span>Почта России (300 ₽)</span>
+                            </label>
+                        </div>
+                        <span class="error-message" id="deliveryError"></span>
+                    </div>
+
+                    <!-- Dynamic Delivery Address Fields -->
+                    <div class="delivery-address" id="deliveryAddress" style="display: none;">
+                        <div class="form-group">
+                            <label for="address" class="form-label">Адрес доставки <span class="required">*</span></label>
+                            <textarea 
+                                id="address" 
+                                name="address" 
+                                class="form-textarea" 
+                                rows="3"
+                                data-error="Укажите адрес доставки"
+                            ></textarea>
+                            <span class="error-message" id="addressError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="postalCode" class="form-label">Почтовый индекс</label>
+                            <input 
+                                type="text" 
+                                id="postalCode" 
+                                name="postalCode" 
+                                class="form-input"
+                                pattern="[0-9]{6}"
+                                data-error="Почтовый индекс должен содержать 6 цифр"
+                            >
+                            <span class="error-message" id="postalCodeError"></span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <!-- Additional Services -->
+                <fieldset class="form-fieldset">
+                    <legend class="form-legend">Дополнительные сертификаты</legend>
+                    
+                    <div class="certificates-header" id="certificatesHeader">
+                        <button type="button" class="certificates-toggle" id="certificatesToggle">
+                            <span class="certificates-toggle__text">Сертификаты</span>
+                            <span class="certificates-toggle__icon">▼</span>
+                        </button>
+                    </div>
+                    
+                    <div id="certificatesContainer" class="certificates-container" style="display: none;">
+                        <div class="certificate-item">
+                            <div class="form-group">
+                                <label for="certificateType0" class="form-label">Тип сертификата</label>
+                                <input type="text" id="certificateType0" name="certificateType[]" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="certificateNumber0" class="form-label">Номер сертификата</label>
+                                <input type="text" id="certificateNumber0" name="certificateNumber[]" class="form-input">
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn--outline" id="addCertificateBtn">+ Добавить еще один сертификат</button>
+                    </div>
+                </fieldset>
+
+                <!-- Comment and File Upload -->
+                <fieldset class="form-fieldset">
+                    <legend class="form-legend">Дополнительная информация</legend>
+                    
+                    <div class="form-group">
+                        <label for="comment" class="form-label">Комментарий к заказу</label>
+                        <textarea 
+                            id="comment" 
+                            name="comment" 
+                            class="form-textarea" 
+                            rows="4"
+                            placeholder="Укажите дополнительную информацию о заказе..."
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fileUpload" class="form-label">Прикрепить файл (необязательно)</label>
+                        <input 
+                            type="file" 
+                            id="fileUpload" 
+                            name="fileUpload" 
+                            class="form-file"
+                            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                        >
+                        <span class="file-info">Максимальный размер файла: 5 МБ</span>
+                        <span class="error-message" id="fileError"></span>
+                    </div>
+                </fieldset>
+
+                <!-- Submit Button -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary btn--large">Отправить заказ</button>
+                    <button type="reset" class="btn btn--outline btn--large">Очистить форму</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Modal -->
+    <div class="modal" id="confirmModal">
+        <div class="modal__overlay"></div>
+        <div class="modal__content">
+            <button class="modal__close" id="modalClose" aria-label="Закрыть">&times;</button>
+            <h2 class="modal__title">Подтверждение заказа</h2>
+            <p class="modal__text">Вы уверены, что хотите отправить заказ?</p>
+            <div class="modal__actions">
+                <button class="btn btn--primary" id="confirmBtn">Подтвердить</button>
+                <button class="btn btn--outline" id="cancelBtn">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal__overlay"></div>
+        <div class="modal__content">
+            <button class="modal__close" id="successModalClose" aria-label="Закрыть">&times;</button>
+            <h2 class="modal__title">Заказ успешно отправлен!</h2>
+            <p class="modal__text">Мы свяжемся с вами в ближайшее время для подтверждения заказа.</p>
+            <div class="modal__actions">
+                <button class="btn btn--primary" id="okBtn">ОК</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__content">
+                <div class="footer__section">
+                    <h3 class="footer__title">О нас</h3>
+                    <p class="footer__text">TechStore - ведущий интернет-магазин электроники и техники в России.</p>
+                </div>
+                <div class="footer__section">
+                    <h3 class="footer__title">Контакты</h3>
+                    <p class="footer__text">Email: info@techstore.ru</p>
+                    <p class="footer__text">Телефон: +7 (800) 123-45-67</p>
+                </div>
+                <div class="footer__section">
+                    <h3 class="footer__title">Навигация</h3>
+                    <ul class="footer__nav">
+                        <li><a href="index.html" class="footer__link">Главная</a></li>
+                        <li><a href="gallery.html" class="footer__link">Каталог</a></li>
+                        <li><a href="cart.html" class="footer__link">Корзина</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer__bottom">
+                <p>&copy; 2025 TechStore. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/navigation.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/favorites.js"></script>
+    <script src="js/account.js"></script>
+    <script src="js/city.js"></script>
+    <script src="js/form.js"></script>
+    <script>
+        // Проверка авторизации и загрузка данных
+        document.addEventListener('DOMContentLoaded', function() {
+            const authRequired = document.getElementById('authRequired');
+            const orderForm = document.getElementById('orderForm');
+            const cartTotal = document.getElementById('cartTotal');
+            
+            // Проверка авторизации
+            if (!account.isLoggedIn()) {
+                if (authRequired) authRequired.style.display = 'block';
+                if (orderForm) orderForm.style.display = 'none';
+                return;
+            }
+            
+            // Пользователь авторизован - показываем форму
+            if (authRequired) authRequired.style.display = 'none';
+            const orderSummary = document.getElementById('orderSummary');
+            if (orderForm) orderForm.style.display = 'block';
+            if (orderSummary) orderSummary.style.display = 'block';
+            
+            // Заполнение полей из данных аккаунта
+            const user = account.getUser();
+            if (user) {
+                const firstNameField = document.getElementById('firstName');
+                const lastNameField = document.getElementById('lastName');
+                const emailField = document.getElementById('email');
+                const phoneField = document.getElementById('phone');
+                
+                if (firstNameField && user.name) {
+                    const nameParts = user.name.split(' ');
+                    firstNameField.value = nameParts[0] || '';
+                    if (lastNameField && nameParts.length > 1) {
+                        lastNameField.value = nameParts.slice(1).join(' ');
+                    }
+                }
+                if (emailField && user.email) {
+                    emailField.value = user.email;
+                }
+                if (phoneField && user.phone) {
+                    phoneField.value = user.phone;
+                }
+            }
+            
+            // Проверка наличия товаров в корзине
+            const selectedItems = cart.getSelectedItems();
+            if (selectedItems.length === 0) {
+                if (orderForm) {
+                    orderForm.innerHTML = `
+                        <div class="cart-empty" style="text-align: center; padding: var(--spacing-3xl);">
+                            <div class="cart-empty__icon">🛒</div>
+                            <h2>Корзина пуста</h2>
+                            <p>Выберите товары в корзине для оформления заказа</p>
+                            <a href="cart.html" class="btn btn--primary" style="margin-top: 20px;">Перейти в корзину</a>
+                        </div>
+                    `;
+                }
+                if (orderSummary) orderSummary.style.display = 'none';
+                return;
+            }
+            
+            // Функция обновления итоговой суммы (глобальная)
+            window.updateCartTotal = function() {
+                // Используем все выбранные товары из корзины (они уже выбраны при переходе на страницу заказа)
+                const selectedItems = cart.getSelectedItems();
+                if (selectedItems.length === 0) {
+                    // Если товары не выбраны, перенаправляем в корзину
+                    window.location.href = 'cart.html';
+                    return;
+                }
+                
+                const subtotal = selectedItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                
+                // Обновление подытога товаров
+                const cartSubtotal = document.getElementById('cartSubtotal');
+                if (cartSubtotal) {
+                    cartSubtotal.textContent = subtotal.toLocaleString('ru-RU') + ' ₽';
+                }
+                
+                // Расчет стоимости доставки
+                const deliveryRadio = document.querySelector('input[name="delivery"]:checked');
+                let deliveryCost = 0;
+                const deliveryCostElement = document.getElementById('deliveryCost');
+                const deliveryCostLine = document.getElementById('deliveryCostLine');
+                
+                if (deliveryRadio) {
+                    if (deliveryRadio.value === 'delivery') {
+                        deliveryCost = 500;
+                    } else if (deliveryRadio.value === 'post') {
+                        deliveryCost = 300;
+                    } else {
+                        deliveryCost = 0;
+                    }
+                }
+                
+                if (deliveryCost > 0 && deliveryCostElement) {
+                    deliveryCostElement.textContent = deliveryCost.toLocaleString('ru-RU') + ' ₽';
+                    if (deliveryCostLine) deliveryCostLine.style.display = 'flex';
+                } else {
+                    if (deliveryCostLine) deliveryCostLine.style.display = 'none';
+                }
+                
+                // Расчет стоимости дополнительных услуг
+                const warrantyCheckbox = document.querySelector('input[name="options"][value="warranty"]');
+                const insuranceCheckbox = document.querySelector('input[name="options"][value="insurance"]');
+                const installationCheckbox = document.querySelector('input[name="options"][value="installation"]');
+                
+                let servicesCost = 0;
+                
+                if (warrantyCheckbox && warrantyCheckbox.checked) {
+                    servicesCost += subtotal * 0.15; // +15%
+                }
+                if (insuranceCheckbox && insuranceCheckbox.checked) {
+                    servicesCost += subtotal * 0.05; // +5%
+                }
+                if (installationCheckbox && installationCheckbox.checked) {
+                    servicesCost += 2000; // +2000₽
+                }
+                
+                const servicesCostElement = document.getElementById('servicesCost');
+                const servicesCostLine = document.getElementById('servicesCostLine');
+                
+                if (servicesCost > 0 && servicesCostElement) {
+                    servicesCostElement.textContent = Math.round(servicesCost).toLocaleString('ru-RU') + ' ₽';
+                    if (servicesCostLine) servicesCostLine.style.display = 'flex';
+                } else {
+                    if (servicesCostLine) servicesCostLine.style.display = 'none';
+                }
+                
+                // Итоговая сумма
+                const total = subtotal + deliveryCost + Math.round(servicesCost);
+                if (cartTotal) {
+                    cartTotal.textContent = total.toLocaleString('ru-RU') + ' ₽';
+                }
+            }
+            
+            // Обработчики для пересчета при изменении доставки и услуг
+            const deliveryRadios = document.querySelectorAll('input[name="delivery"]');
+            deliveryRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    updateCartTotal();
+                });
+            });
+            
+            const serviceCheckboxes = document.querySelectorAll('input[name="options"]');
+            serviceCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    updateCartTotal();
+                });
+            });
+            
+            // Первоначальный расчет суммы
+            updateCartTotal();
+        });
+    </script>
+</body>
+</html>
+
